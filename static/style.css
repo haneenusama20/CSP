@@ -1,0 +1,189 @@
+:root {
+    --cell: 64px;
+}
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    background-color: #ceddff;
+}
+.gamecont{
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+margin: 20px;
+}
+
+.gamecont select {
+    height: 40px;
+    padding: 0 36px 0 20px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #002036;
+    color: white;
+    border: none;
+    border-radius: 4px;
+
+
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+.gamecont select:hover {
+    background-color: #49c7e9;
+}
+.gamecont button {
+    height: 40px;
+    padding: 0 20px;       
+    font-size: 16px;
+    white-space: nowrap;   
+    cursor: pointer;
+    background-color: #002036;
+color: white;
+    border: none;
+    border-radius: 4px;
+}
+.gamecont button:hover{
+    background-color: #49c7e9;
+    color: white;
+}
+h1{
+    text-align: center;
+}
+.mainthing{
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 30px;
+}
+.board{
+    display: grid;
+    grid-template-columns: repeat(9, var(--cell));
+    grid-template-rows: repeat(9, var(--cell));
+    width: fit-content;
+    background-color: white;
+}
+.cell
+{
+    width: var(--cell);
+    height: var(--cell);
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid #85c8ff;
+    background-color: white;
+    color: #1a4fd6;
+    font-size: 20px;
+    text-align: center;
+    outline: none;
+}
+.cell:nth-child(3n) {
+    border-right: 3px solid #002036;
+}.cell:nth-child(9n+1) { border-left: 3px solid #002036; }
+.cell:nth-child(-n+9) { border-top: 3px solid #002036; }
+.cell:nth-child(n+73) { border-bottom: 3px solid #002036; }
+.cell:nth-child(n+19):nth-child(-n+27),
+.cell:nth-child(n+46):nth-child(-n+54) {
+    border-bottom: 3px solid #002036;
+}
+.cell:focus {
+    outline: none;
+    background-color: #d6e8ff;
+}
+.given{
+    font-weight: bold;
+    background-color: #e3eeff;
+    color: #002036;
+}
+.rulebroke{
+    background-color: #ff6b6b;
+    color: white;
+}
+
+.otherstuff{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 320px;
+}
+.arc-log{
+    height:360px;
+    overflow-y: auto;
+    background-color: #002036;
+    border: 1px solid #002036;
+    border-radius: 4px;
+    padding: 10px;
+    color: white;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: left;
+    font-family: Arial, sans-serif;
+    width: 120%;
+    box-sizing: border-box;
+}
+.arc-log p {
+    margin: 10px;
+}
+.time{
+    font-size: 18px;
+    font-weight: bold;
+    color: #002036;
+}
+.otherstuff h3{
+    margin: 0;
+}
+.rulebroke:focus{
+    background-color: #ff6b6b;
+}
+.domainboard{
+    display:none;
+    grid-template-columns: repeat(9,var(--cell));
+    grid-template-rows: repeat(9,var(--cell));
+    width:fit-content;
+    background-color: white;
+}
+
+.dcell{
+    width: var(--cell);
+    height: var(--cell);
+    box-sizing: border-box;
+    border: 1px solid #85c8ff;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    font-size: 10px;
+    line-height: 14px;
+    text-align: center;
+    color: #808080;
+    padding-top:5px;
+}
+.dcell.solved{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    font-weight: bold;
+    color: #002036;
+    background-color: #e3eeff;
+}
+.dcell.newval{
+    background-color: #7fe0a0;
+}
+.dcell:nth-child(3n) { border-right: 3px solid #002036; }
+.dcell:nth-child(9n+1) { border-left: 3px solid #002036; }
+.dcell:nth-child(-n+9) { border-top: 3px solid #002036; }
+.dcell:nth-child(n+73) { border-bottom: 3px solid #002036; }
+.dcell:nth-child(n+19):nth-child(-n+27),
+.dcell:nth-child(n+46):nth-child(-n+54) {
+    border-bottom: 3px solid #002036;
+}
+.dcell.chg{
+    background-color: #fff3a0;
+}
+.dcell.src{
+    background-color: #ffd0d0;
+}
