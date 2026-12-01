@@ -38,14 +38,52 @@ function addL(text){
     arcl.scrollTop = arcl.scrollHeight;
 }
 function addst(st){
-document.querySelector(".status").textContent = "status: ${st}";
+document.querySelector(".status").textContent = `status: ${st}`;
 
 }
 function addtime(tm){
-    document.querySelector(".time").textContent = "time: ${tm}";
+    document.querySelector(".time").textContent = `time: ${tm}`;
 }
 document.getElementById("clear").addEventListener("click", () => {
     loadAboard(Array.from({ length: 9 }, () => Array(9).fill(0)));
+    arcl.innerHTML = "";
+    addst("");
+    addtime("");
 })
 
+document.getElementById("generate").addEventListener("click", async () => {
+    const level = document.getElementById("difficulty").value;
+    const res = await fetch("http://localhost:5000/generate?difficulty=" + level);
+    const data = await res.json();
+    arcl.innerHTML = "";
+    loadAboard(data.board);
+    addst("puzzle generated");
+    addtime(data.time.toFixed(4) + "s");
+});
 
+document.getElementById("solve").addEventListener("click", async () => {
+    const res = await fetch("http://localhost:5000/aiSolve", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({board: board})
+    });
+    const data = await res.json();
+    if(data.error) {
+        addst(data.error);
+        return;
+    }
+    arcl.innerHTML = "";
+    addst("solving...");
+    let i = 0;
+    const replay = setInterval(() => {
+        if(i >= data.log.length || i >= 300) {
+            clearInterval(replay);
+            loadAboard(data.solution);
+            addst(data.solved ? "solved" : "not solved");
+            addtime("AC-3 " + data.ac3_time.toFixed(4) + "s, total " + data.total_time.toFixed(4) + "s");
+            return;
+        }
+        addL(data.log[i]);
+        i++;
+    }, 20);
+});
