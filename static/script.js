@@ -119,7 +119,7 @@ document.getElementById("generate").addEventListener("click", async () => {
     backToBoard();
     lastPuzzle = null;
     const level = document.getElementById("difficulty").value;
-    const res = await fetch("http://localhost:5000/generate?difficulty=" + level);
+    const res = await fetch("/generate?difficulty=" + level);
     const data = await res.json();
     arcl.innerHTML = "";
     loadAboard(data.board);
@@ -130,7 +130,7 @@ document.getElementById("generate").addEventListener("click", async () => {
 document.getElementById("solve").addEventListener("click", async () => {
     backToBoard();
     lastPuzzle = board.map(row => row.slice());
-    const res = await fetch("http://localhost:5000/aiSolve", {
+    const res = await fetch("/aiSolve", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({board: board})
@@ -161,7 +161,7 @@ document.getElementById("showD").addEventListener("click", async () => {
         backToBoard();
         return;
     }
-    const res = await fetch("http://localhost:5000/showTheDomains", {
+    const res = await fetch("/showTheDomains", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({board: lastPuzzle || board})
