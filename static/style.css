@@ -1,3 +1,7 @@
+:root {
+    --cell: 64px;
+}
+
 body{
     font-family: Arial, Helvetica, sans-serif;
     margin: 0;
@@ -10,6 +14,7 @@ body{
     flex-wrap: wrap;
 margin: 20px;
 }
+
 .gamecont select {
     height: 40px;
     padding: 0 36px 0 20px;
@@ -58,15 +63,15 @@ h1{
 }
 .board{
     display: grid;
-    grid-template-columns: repeat(9, 50px);
-    grid-template-rows: repeat(9, 50px);
+    grid-template-columns: repeat(9, var(--cell));
+    grid-template-rows: repeat(9, var(--cell));
     width: fit-content;
     background-color: white;
 }
 .cell
 {
-    width: 50px;
-    height: 50px;
+    width: var(--cell);
+    height: var(--cell);
     box-sizing: border-box;
     padding: 0;
     border: 1px solid #85c8ff;
@@ -130,4 +135,55 @@ h1{
 }
 .otherstuff h3{
     margin: 0;
+}
+.rulebroke:focus{
+    background-color: #ff6b6b;
+}
+.domainboard{
+    display:none;
+    grid-template-columns: repeat(9,var(--cell));
+    grid-template-rows: repeat(9,var(--cell));
+    width:fit-content;
+    background-color: white;
+}
+
+.dcell{
+    width: var(--cell);
+    height: var(--cell);
+    box-sizing: border-box;
+    border: 1px solid #85c8ff;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    font-size: 10px;
+    line-height: 14px;
+    text-align: center;
+    color: #808080;
+    padding-top:5px;
+}
+.dcell.solved{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    font-weight: bold;
+    color: #002036;
+    background-color: #e3eeff;
+}
+.dcell.newval{
+    background-color: #7fe0a0;
+}
+.dcell:nth-child(3n) { border-right: 3px solid #002036; }
+.dcell:nth-child(9n+1) { border-left: 3px solid #002036; }
+.dcell:nth-child(-n+9) { border-top: 3px solid #002036; }
+.dcell:nth-child(n+73) { border-bottom: 3px solid #002036; }
+.dcell:nth-child(n+19):nth-child(-n+27),
+.dcell:nth-child(n+46):nth-child(-n+54) {
+    border-bottom: 3px solid #002036;
+}
+.dcell.chg{
+    background-color: #fff3a0;
+}
+.dcell.src{
+    background-color: #ffd0d0;
 }

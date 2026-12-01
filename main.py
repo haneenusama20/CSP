@@ -3,7 +3,7 @@ from backtracking import is_solvable, solve
 from generate import generate
 from ac3 import solve_with_ac3
 import time
-
+from ac3 import  trace
 
 from flask import Flask, request, render_template,jsonify
 from flask_cors import CORS
@@ -37,6 +37,7 @@ def checkIFcorrect():
         return jsonify({"error": "Invalid board format"}), 400
     board = Board(data)
     return jsonify({"solvable": is_solvable(board)})
+
 @app.route("/aiSolve",methods=["POST"])
 def aiSolve():
     data = readg(request.get_json())
@@ -62,6 +63,16 @@ def aiSolve():
         "ac3_time": ac3_time,
         "total_time": total_time
     })
+@app.route("/showTheDomains",methods=["POST"])
+def showd():
+    data = readg(request.get_json())
+    if data is None:
+        return jsonify({"error": "Invalid board format"}), 400
+    board = Board(data)
+    if not is_solvable(board):
+        return jsonify({"error": "Unsolvable board"}), 400
+    steps = trace(board)
+    return jsonify({"steps":steps,"full":board.is_full()})    
 
 if __name__ == "__main__":
     app.run(port=5000, debug=True)
