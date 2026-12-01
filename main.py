@@ -68,11 +68,88 @@ def showd():
     data = readg(request.get_json())
     if data is None:
         return jsonify({"error": "Invalid board format"}), 400
+    orig = [row[:] for row in data]
     board = Board(data)
     if not is_solvable(board):
         return jsonify({"error": "Unsolvable board"}), 400
     steps = trace(board)
-    return jsonify({"steps":steps,"full":board.is_full()})    
+    full = board.is_full()
+    backtracked = False
+    if not full:
+        bt_steps, backtracked = trace_backtrack(board.grid, orig)
+        steps.extend(bt_steps)
+    else:
+        steps.append({
+            "title": "solved",
+            "domains": [[board.grid[i][j]] for i in range(9) for j in range(9)],
+            "assigned": [[i, j] for i in range(9) for j in range(9) if not orig[i][j]],
+            "changed": [],
+            "source": []
+        })
+    return jsonify({"steps": steps, "full": full, "backtracked": backtracked})
+def trace_backtrack(board, orig, cap=500):
+    g = [row[:] for row in board]
+    steps = []
+    def filled():
+        return [[i, j] for i in range(9) for j in range(9) if g[i][j] and not orig[i][j]]
+    def valid(r,c,n):
+        for i in range(9):
+            if g[r][i] == n or g[i][c] == n:
+                return False
+        r0,c0 = 3*(r//3),3*(c//3)
+        for i in range(3):
+            for j in range(3):
+                if g[r0+i][c0+j] == n:
+                    return False
+        return True
+    def snap(title,r,c):
+        if len(steps)>=cap:
+            return
+        arr=[]
+        for i in range(9):
+            for j in range(9):
+                if g[i][j]:
+                    arr.append([g[i][j]])
+                else:
+                    arr.append([n for n in range(1 , 10) if valid(i,j,n)])
+        steps.append({
+            "title":title,
+            "domains":arr,
+            "assigned":filled(),
+            "changed":[r,c],
+            "source":[]
+        })
+    def search():
+        p = None
+        for i in range(9):
+            for j in range(9):
+                if g[i][j]==0:
+                    p = (i,j)
+                    break
+            if p:
+                break
+        if p is None:
+            return True
+        r,c = p
+        for n in range(1,10):
+            if valid(r,c,n):
+                g[r][c] = n
+                snap("assign",r,c)
+                if search():
+                    return True
+                g[r][c] = 0
+                snap("unassign",r,c)
+        return False
+    ok = search()
+    if ok:
+        steps.append({
+           "title": "backtracking finished",
+            "domains": [[g[i][j]] for i in range(9) for j in range(9)],
+            "assigned": filled(),
+            "changed": [],
+            "source": [] 
+        })
+    return steps,ok
 
 if __name__ == "__main__":
     app.run(port=5000, debug=True)
