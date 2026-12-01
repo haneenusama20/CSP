@@ -6,6 +6,7 @@ let steps = [];
 let stepIndex = 0;
 let stepsFull = false;
 let play=null
+
 const arcl = document.querySelector(".arc-log");
 for(let i = 0; i < 81; i++) {
     const d = document.createElement("div");
@@ -101,7 +102,7 @@ function showStep(){
     }
     let msg = "step " + stepIndex + " of " + (steps.length - 1);
     if(stepIndex === steps.length - 1) {
-        msg += stepsFull ? " (board filled by arc consistency)" : " (AC-3 is stuck, backtracking finishes the rest)";
+        msg += stepsFull ;
     }
     addst(msg);
 }
@@ -118,7 +119,7 @@ document.getElementById("generate").addEventListener("click", async () => {
     backToBoard();
     lastPuzzle = null;
     const level = document.getElementById("difficulty").value;
-    const res = await fetch("http://localhost:5000/generate?difficulty=" + level);
+    const res = await fetch("/generate?difficulty=" + level);
     const data = await res.json();
     arcl.innerHTML = "";
     loadAboard(data.board);
@@ -129,7 +130,7 @@ document.getElementById("generate").addEventListener("click", async () => {
 document.getElementById("solve").addEventListener("click", async () => {
     backToBoard();
     lastPuzzle = board.map(row => row.slice());
-    const res = await fetch("http://localhost:5000/aiSolve", {
+    const res = await fetch("/aiSolve", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({board: board})
@@ -160,7 +161,7 @@ document.getElementById("showD").addEventListener("click", async () => {
         backToBoard();
         return;
     }
-    const res = await fetch("http://localhost:5000/showTheDomains", {
+    const res = await fetch("/showTheDomains", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({board: lastPuzzle || board})
@@ -175,6 +176,7 @@ document.getElementById("showD").addEventListener("click", async () => {
     stepIndex = 0;
     boardDiv.style.display = "none";
     dboard.style.display = "grid";
+    stepsBacktracked = data.backtracked;
     document.getElementById("prevD").hidden = false;
     document.getElementById("nextD").hidden = false;
     document.getElementById("playD").hidden = false;
