@@ -134,11 +134,11 @@ def trace_backtrack(board, orig, cap=500):
         for n in range(1,10):
             if valid(r,c,n):
                 g[r][c] = n
-                snap("assign",r,c)
+                snap("",r,c)
                 if search():
                     return True
                 g[r][c] = 0
-                snap("unassign",r,c)
+                snap("",r,c)
         return False
     ok = search()
     if ok:
