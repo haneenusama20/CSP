@@ -3,7 +3,7 @@ from backtracking import is_solvable, solve
 from generate import generate
 from ac3 import solve_with_ac3
 import time
-from ac3 import  trace
+from ac3 import trace, make_domains, fill_empty_spaces, ac3
 
 from flask import Flask, request, render_template,jsonify
 from flask_cors import CORS
@@ -134,11 +134,11 @@ def trace_backtrack(board, orig, cap=500):
         for n in range(1,10):
             if valid(r,c,n):
                 g[r][c] = n
-                snap("",r,c)
+                snap("assign",r,c)
                 if search():
                     return True
                 g[r][c] = 0
-                snap("",r,c)
+                snap("unassign",r,c)
         return False
     ok = search()
     if ok:
@@ -150,6 +150,58 @@ def trace_backtrack(board, orig, cap=500):
             "source": [] 
         })
     return steps,ok
+
+
+def final_events(board, cap=3000):
+    events = []
+    while True:
+        domains = make_domains(board)
+        if not ac3(board, domains, []):
+            break
+        before = board.empty_cells()
+        changed = fill_empty_spaces(board, domains)
+        for r, c in before:
+            if board.get(r, c) != 0:
+                events.append({"type": "set", "row": r, "col": c,
+                               "value": board.get(r, c), "by": "ac3"})
+        if not changed:
+            break
+
+    def add(kind, r, c, n):
+        if len(events) < cap:
+            events.append({"type": kind, "row": r, "col": c, "value": n, "by": "bt"})
+
+    def search():
+        empty = board.empty_cells()
+        if len(empty) == 0:
+            return True
+        r, c = empty[0]
+        for n in range(1, 10):
+            if board.is_valid_move(r, c, n):
+                board.set(r, c, n)
+                add("set", r, c, n)
+                if search():
+                    return True
+                board.set(r, c, 0)
+                add("unset", r, c, n)
+        return False
+
+    search()
+    return events
+
+@app.route("/finalChanges", methods=["POST"])
+def finalChanges():
+    data = readg(request.get_json())
+    if data is None:
+        return jsonify({"error": "Invalid board format"}), 400
+    board = Board(data)
+    if not is_solvable(board):
+        return jsonify({"error": "Unsolvable board"}), 400
+    start = time.perf_counter()
+    events = final_events(board)
+    return jsonify({"events": events, "solution": board.grid,
+                    "time": time.perf_counter() - start})
+
 
 if __name__ == "__main__":
     app.run(port=5000, debug=True)

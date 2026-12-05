@@ -187,3 +187,9 @@ h1{
 .dcell.src{
     background-color: #ffd0d0;
 }
+.cell.ac3val{ 
+    background-color: #7fe0a0; color: #002036; 
+}
+.cell.btval{ 
+    background-color: #fff3a0; color: #002036; 
+}

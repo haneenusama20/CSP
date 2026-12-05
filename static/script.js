@@ -6,6 +6,7 @@ let steps = [];
 let stepIndex = 0;
 let stepsFull = false;
 let play=null
+let finalPlay = null;
 
 const arcl = document.querySelector(".arc-log");
 for(let i = 0; i < 81; i++) {
@@ -40,6 +41,7 @@ function loadAboard(grid){
         cell.value = grid[r][c] === 0 ? "" : grid[r][c];
         cell.readOnly = grid[r][c] !== 0;
         cell.classList.toggle("given", grid[r][c] !== 0);
+        cell.classList.remove("ac3val", "btval");
     });
     conflict();
 }
@@ -58,6 +60,7 @@ function addtime(tm){
     document.querySelector(".time").textContent = `time: ${tm}`;
 }
 function backToBoard(){
+    clearInterval(finalPlay);
     dboard.style.display = "none";
     boardDiv.style.display = "";
     document.getElementById("prevD").hidden = true;
@@ -243,3 +246,46 @@ function conflict(){
     });
     return conflict;
 }
+
+document.getElementById("finalD").addEventListener("click", async () => {
+    backToBoard();
+    const puzzle = (lastPuzzle || board).map(row => row.slice());
+    lastPuzzle = puzzle;
+    const res = await fetch("/finalChanges", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({board: puzzle})
+    });
+    const data = await res.json();
+    if(data.error) {
+        addst(data.error);
+        return;
+    }
+    loadAboard(puzzle);         
+    arcl.innerHTML = "";
+    addst("solving...");
+    let i = 0;
+    finalPlay = setInterval(() => {
+        if(i >= data.events.length) {
+            clearInterval(finalPlay);
+            loadAboard(data.solution);
+            addst("solved");
+            addtime(data.time.toFixed(4) + "s");
+            return;
+        }
+        const e = data.events[i];
+        const cell = boardDiv.children[e.row * 9 + e.col];
+        if(e.type === "set") {
+            cell.value = e.value;
+            board[e.row][e.col] = e.value;
+            cell.classList.add(e.by === "ac3" ? "ac3val" : "btval");
+            addL((e.by === "ac3" ? "AC-3 final: " : "Try: ") + "(" + e.row + "," + e.col + ") = " + e.value);
+        } else {
+            cell.value = "";
+            board[e.row][e.col] = 0;
+            cell.classList.remove("ac3val", "btval");
+            addL("Backtrack: remove " + e.value + " from (" + e.row + "," + e.col + ")");
+        }
+        i++;
+    }, 60);
+});
